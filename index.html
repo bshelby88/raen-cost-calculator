@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAEN Cost Simulator — what would your agent actually spend?</title>
-<meta name="description" content="Model real x402 USDC costs for the RAEN fleet: 11 paid APIs on Base at $0.01–$5.00 per call. Compare with typical SaaS subscriptions before your agent spends a cent.">
+<meta name="description" content="Model real x402 USDC costs for the RAEN fleet: 12 priced SKUs across 7 services on Base at $0.001–$5.00 per call (generated from machine-buyer-kit/kit.json, data date 2026-12-12). Compare with typical SaaS subscriptions before your agent spends a cent.">
 <style>
 :root{color-scheme:dark}
 body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b0e14;color:#d7e0ee;line-height:1.6}
@@ -34,70 +34,113 @@ th{color:#9fb3cc;font-weight:600}
 <body>
 <div class="wrap">
 <h1>RAEN Cost Simulator</h1>
-<p class="sub">Answer one question before you wire your agent in: <b>what would it actually spend?</b> Eleven paid APIs, $0.01–$5.00 per call, settled in USDC on Base via x402. No subscription. No minimum. You pay exactly per call.</p>
+<p class="sub">Answer one question before you wire your agent in: <b>what would it actually spend?</b> 12 priced SKUs across 7 services, $0.001–$5.00 per call, settled in USDC on Base via x402. No subscription. No minimum. You pay exactly per call.</p>
 
 <div class="panel">
-  <label for="svc">Service</label>
+  <label for="svc">Service / SKU</label>
   <select id="svc"></select>
   <label for="calls">Calls per day: <span id="callsv">50</span></label>
   <input type="range" id="calls" min="1" max="5000" value="50">
   <div class="row" style="margin-top:1rem">
-    <div><div class="k">per call</div><div class="big" id="percall">$0.05</div></div>
-    <div><div class="k">per day</div><div class="big" id="perday">$2.50</div></div>
-    <div><div class="k">per month (30d)</div><div class="big" id="permonth">$75.00</div></div>
+    <div><div class="k">per call</div><div class="big" id="percall">—</div></div>
+    <div><div class="k">per day</div><div class="big" id="perday">—</div></div>
+    <div><div class="k">per month (30d)</div><div class="big" id="permonth">—</div></div>
+    <div><div class="k">per year (365d)</div><div class="big" id="peryear">—</div></div>
   </div>
 </div>
 
 <div class="panel">
   <h2 style="margin-top:0;color:#4dd0e1;font-size:1.1rem">How that compares</h2>
   <table>
-    <tr><th>Typical equivalent (SaaS-style)</th><th class="num">Monthly</th><th class="num">Your RAEN spend</th></tr>
-    <tr><td>AI image generation subscription</td><td class="num">$10–$30</td><td class="num" id="cmp1">—</td></tr>
-    <tr><td>Trading-signal / market-data tier</td><td class="num">$50–$100</td><td class="num" id="cmp2">—</td></tr>
-    <tr><td>Enterprise compliance API seat</td><td class="num">$200+</td><td class="num" id="cmp3">—</td></tr>
+    <tr><th>Typical equivalent (SaaS-style)</th><th class="num">Monthly band</th><th class="num">Your RAEN spend (30d)</th><th class="num">Band − spend</th></tr>
+    <tr><td>AI image generation subscription</td><td class="num">$10–$30</td><td class="num" id="cmp1">—</td><td class="num" id="diff1">—</td></tr>
+    <tr><td>Trading-signal / market-data tier</td><td class="num">$50–$100</td><td class="num" id="cmp2">—</td><td class="num" id="diff2">—</td></tr>
+    <tr><td>Enterprise compliance API seat</td><td class="num">$200+</td><td class="num" id="cmp3">—</td><td class="num" id="diff3">—</td></tr>
   </table>
-  <p class="k" style="font-size:.85rem;margin-bottom:0">The x402 model: no seats, no tiers, no annual lock-in — your monthly bill is literally calls × price. Scale to zero costs zero.</p>
+  <p class="k" style="font-size:.85rem;margin-bottom:0">"Your RAEN spend" is uncapped: calls/day × 30 × price. "Band − spend" compares it with the top of each bounded SaaS band ($30 and $100) and the $200 floor for the open-ended seat — it can be negative when RAEN costs more at that volume. The x402 model has no seats, no tiers and no annual lock-in: your monthly bill is literally calls × price, and scaling to zero costs zero.</p>
 </div>
 
 <div class="panel">
   <h2 style="margin-top:0;color:#4dd0e1;font-size:1.1rem">Try it for real</h2>
   <a class="cta" href="https://bshelby88.github.io/raen-playground/">Live 402 playground →</a>
-  <a class="cta" href="https://bshelby88.github.io/raen-agent-directory/">Tool finder (all 11) →</a>
+  <a class="cta" href="https://bshelby88.github.io/raen-agent-directory/">Tool finder (all services) →</a>
   <a class="cta" href="https://github.com/bshelby88/raen-agent-kit">Agent Kit (LangChain/CrewAI) →</a>
   <a class="cta" href="https://settlement-collector.fly.dev/stats">Public settlement stats →</a>
 </div>
 
-<p class="note">Prices are read from each service's live <code>/.well-known/x402.json</code> manifest (verified 2026-11-10). Multi-tier services price their cheapest tier here. Payment settles on-chain per call (Base USDC, scheme "exact") — see settlement-collector for the public ledger of challenges and settles. RAEN is an agentic commerce experiment by Royal Agentic Enterprises; information services are not legal or financial advice.</p>
+<p class="note">Price data: generated by <code>build_from_kit.py</code> from the canonical RAEN machine-buyer kit (<code>RAEN/ops/growth/machine-buyer-kit/kit.json</code>, sha256 <code>32526ed7cb7f7f6e12ea870246780d2dcf062aa4a33539b5eaf07376e740d3d0</code>), whose <code>price_usdc</code> values are the raw HTTP 402 amounts probed live on Base mainnet. Data date: <b>2026-12-12</b> (kit.json <code>generated_at</code>); page generated <b>2026-12-26</b>. Prices are embedded at build time and are not fetched when this page loads. Multi-SKU services appear once per SKU; the cheapest tier is $0.001/call. Services advertised elsewhere but absent from the kit are shown as "not in kit (no verified price)" instead of an invented number.</p>
+
+<p class="note">Gas caveat: each payment is an EIP-3009 <code>transferWithAuthorization</code> of USDC on Base (scheme "exact"). The payer signs the authorization; if a facilitator broadcasts it the facilitator pays the gas, otherwise the payer pays Base L2 gas (usually well under $0.001, but it varies with network conditions). Gas is not included in the per-call price above. See settlement-collector for the public ledger of challenges and settles. RAEN is an agentic commerce experiment by Royal Agentic Enterprises; information services are not legal or financial advice.</p>
 </div>
 <script>
-const SVCS=[
- ["nanobanana","Nanobanana — AI image generation/editing","0.01"],
- ["nft-alpha","NFT Alpha — NFT market intelligence","0.02"],
- ["royal-ruby","Royal Ruby — consumer-rights law citation lookup","0.05"],
- ["tradingagents","TradingAgents — multi-agent market analysis","0.05"],
- ["escrow","Escrow — on-chain escrow terms generator","0.05"],
- ["vault-pro","Vault Pro — secure secret-vault patterns","0.05"],
- ["contract-eye","Contract Eye — contract risk scanning","0.05"],
- ["dispatch","Dispatch — agent task dispatch & routing","0.50"],
- ["dispute-forge","Dispute Forge — credit-dispute letter generation","0.75"],
- ["briefsnap","BriefSnap — legal brief summarization (from $1.00)","1.00"],
- ["sentry-forge","Sentry Forge — monitoring & sentinel deployment","5.00"]
+// BEGIN GENERATED SERVICE TABLE (build_from_kit.py)
+// source: RAEN/ops/growth/machine-buyer-kit/kit.json
+// sha256: 32526ed7cb7f7f6e12ea870246780d2dcf062aa4a33539b5eaf07376e740d3d0
+// data date: 2026-12-12T20:02:35.365926+00:00 (kit.json generated_at)
+// generation date: 2026-12-26
+const KIT_META = {"source": "RAEN/ops/growth/machine-buyer-kit/kit.json", "sha256": "32526ed7cb7f7f6e12ea870246780d2dcf062aa4a33539b5eaf07376e740d3d0", "data_date": "2026-12-12T20:02:35.365926+00:00", "data_date_day": "2026-12-12", "generated": "2026-12-26", "network": "eip155:8453 (Base mainnet)", "payTo": "0x9b8a27e03ceba490953cda8ab1291c0e13baf72f", "price_usd_min": 0.001, "price_usd_max": 5.0};
+const SVCS = [
+  {"service": "raen-mcp-gateway", "sku": "raen_ticker_analysis", "label": "RAEN MCP Gateway — raen_ticker_analysis", "price_usdc": 0.001},
+  {"service": "royal-ruby", "sku": "ping", "label": "Royal Ruby — ping", "price_usdc": 0.001},
+  {"service": "contract-eye", "sku": "analyze-contract", "label": "Contract Eye — analyze-contract", "price_usdc": 0.005},
+  {"service": "raen-mcp-gateway", "sku": "raen_contract_analysis", "label": "RAEN MCP Gateway — raen_contract_analysis", "price_usdc": 0.005},
+  {"service": "raen-mcp-gateway", "sku": "raen_law_lookup", "label": "RAEN MCP Gateway — raen_law_lookup", "price_usdc": 0.005},
+  {"service": "royal-ruby", "sku": "law-lookup", "label": "Royal Ruby — law-lookup", "price_usdc": 0.005},
+  {"service": "dispute-forge", "sku": "dispute-pack", "label": "Dispute Forge — dispute-pack", "price_usdc": 0.01},
+  {"service": "nanobanana", "sku": "generate-image", "label": "Nanobanana — generate-image", "price_usdc": 0.01},
+  {"service": "raen-mcp-gateway", "sku": "raen_dispute_letter", "label": "RAEN MCP Gateway — raen_dispute_letter", "price_usdc": 0.01},
+  {"service": "raen-mcp-gateway", "sku": "raen_image_generate", "label": "RAEN MCP Gateway — raen_image_generate", "price_usdc": 0.01},
+  {"service": "briefsnap", "sku": "summarize", "label": "BriefSnap — summarize", "price_usdc": 1.0},
+  {"service": "sentry-forge", "sku": "dispute-pack", "label": "Sentry Forge — dispute-pack", "price_usdc": 5.0}
 ];
+const UNVERIFIED = [
+  {"service": "nft-alpha", "label": "NFT Alpha", "endpoint": "https://nft-alpha-x402.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "tradingagents", "label": "TradingAgents", "endpoint": "https://tradingagents-x402.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "escrow", "label": "Escrow", "endpoint": "https://escrow-x402.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "vault-pro", "label": "Vault Pro", "endpoint": "https://vault-pro-x402.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "dispatch", "label": "Dispatch", "endpoint": "https://dispatch-x402.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "staci-tradingagents", "label": "Staci TradingAgents", "endpoint": "https://staci-tradingagents.fly.dev", "price_usdc": null, "note": "not in kit (no verified price)"},
+  {"service": "dispute-forge-worker", "label": "Dispute Forge Worker", "endpoint": "https://dispute-forge-worker.raen.workers.dev", "price_usdc": null, "note": "not in kit (no verified price)"}
+];
+// END GENERATED SERVICE TABLE
 const sel=document.getElementById("svc");
-SVCS.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s[1]+" — $"+s[2]+"/call";sel.appendChild(o);});
-const usd=n=>"$"+n.toFixed(2);
-function upd(){
-  const i=+sel.value,c=+document.getElementById("calls").value,p=+SVCS[i][2];
-  document.getElementById("callsv").textContent=c;
-  document.getElementById("percall").textContent=usd(p);
-  document.getElementById("perday").textContent=usd(p*c);
-  document.getElementById("permonth").textContent=usd(p*c*30);
-  const m=p*c*30;
-  document.getElementById("cmp1").textContent=usd(Math.min(m,99));
-  document.getElementById("cmp2").textContent=usd(Math.min(m,100));
-  document.getElementById("cmp3").textContent=usd(Math.min(m,200));
+function usd(n){
+  return "$"+(Math.round(n*1e6)/1e6).toFixed(3).replace(/0$/,"");
 }
-sel.onchange=upd;document.getElementById("calls").oninput=upd;upd();
+function usdSigned(n){ return (n<0?"-":"")+usd(Math.abs(n)); }
+const ALL=SVCS.concat(UNVERIFIED);
+ALL.forEach(function(s,i){
+  const o=document.createElement("option");
+  o.value=i;
+  o.textContent=s.label+(s.price_usdc==null?" — "+s.note:" — "+usd(s.price_usdc)+"/call");
+  sel.appendChild(o);
+});
+const BANDS=[
+  {max:30, cmp:"cmp1", diff:"diff1"},
+  {max:100, cmp:"cmp2", diff:"diff2"},
+  {max:200, cmp:"cmp3", diff:"diff3"}
+];
+function set(id,v){ document.getElementById(id).textContent=v; }
+function upd(){
+  const i=+sel.value, c=+document.getElementById("calls").value, s=ALL[i];
+  set("callsv", c);
+  const m = s.price_usdc==null ? null : s.price_usdc*c*30;
+  if(m==null){
+    ["percall","perday","permonth","peryear"].forEach(function(id){ set(id, s.note); });
+    BANDS.forEach(function(b){ set(b.cmp, s.note); set(b.diff, "—"); });
+    return;
+  }
+  set("percall", usd(s.price_usdc));
+  set("perday", usd(s.price_usdc*c));
+  set("permonth", usd(m));
+  set("peryear", usd(s.price_usdc*c*365));
+  BANDS.forEach(function(b){
+    set(b.cmp, usd(m));
+    const d = b.max - m;
+    set(b.diff, usdSigned(d) + (d < 0 ? " (costlier)" : ""));
+  });
+}
+sel.onchange=upd; document.getElementById("calls").oninput=upd; upd();
 </script>
 <div style="max-width:560px;margin:1.4rem auto 0;padding:.85rem 1.1rem;border:1px solid #2a3a66;border-radius:12px;font-size:.85rem;line-height:1.8;text-align:center"><a href="https://x.com/jadedfocus" style="color:#7ea4ff;text-decoration:none">&#9654; Watch: RAEN video clips</a> &nbsp;&middot;&nbsp; <a href="https://raen.royalruby.io" style="color:#7ea4ff;text-decoration:none">Read the honest teardown</a></div>
 </body>
